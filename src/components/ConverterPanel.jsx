@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import ConverterForm from './ConverterForm.jsx'
 import { useExchangeRate } from '../hooks/useExchangeRate.js'
+import ResultCard from './ResultCard.jsx'
 
 export default function ConverterPanel(props) {
   const [query, setQuery] = useState(null)
@@ -18,7 +19,7 @@ export default function ConverterPanel(props) {
             {error}
           </Alert>
         )}
-        {data && <Typography>Rate: {data.rate} ({data.date})</Typography>}
+        {data && <ResultCard {...query} rate={data.rate} date={data.date} />}
       </Box>
     </>
   )
