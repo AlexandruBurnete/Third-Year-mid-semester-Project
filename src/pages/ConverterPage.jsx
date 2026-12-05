@@ -8,6 +8,7 @@ export default function ConverterPage() {
   const [params] = useSearchParams()
   const from = params.get('from') ?? 'EUR'
   const to = params.get('to') ?? 'RON'
+  const amount = params.get('amount') ?? ''
   const exists = (code) => data?.some((currency) => currency.code === code)
   const invalid = Boolean(data) && !(exists(from) && exists(to))
   const initialFrom = invalid ? 'EUR' : from
@@ -25,7 +26,8 @@ export default function ConverterPage() {
         <Alert severity="warning">Unknown currency in the address. Showing EUR to RON.</Alert>
       )}
       <ConverterPanel
-        key={data ? `${initialFrom}-${initialTo}` : 'loading'}
+        key={data ? `${initialFrom}-${initialTo}-${amount}` : 'loading'}
+        initialAmount={amount}
         currencies={data ?? []}
         initialFrom={initialFrom}
         initialTo={initialTo}

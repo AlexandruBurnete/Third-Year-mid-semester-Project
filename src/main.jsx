@@ -8,13 +8,16 @@ import '@fontsource/roboto/500.css'
 import '@fontsource/roboto/700.css'
 import App from './App.jsx'
 import { theme } from './theme.js'
+import { PreferencesProvider } from './context/PreferencesContext.jsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline />
       <BrowserRouter>
-        <App />
+        <PreferencesProvider>
+          <App />
+        </PreferencesProvider>
       </BrowserRouter>
     </ThemeProvider>
   </StrictMode>,

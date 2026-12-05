@@ -139,6 +139,10 @@ Pe ecrane `md` și mai mari, monedele și butonul de inversare stau pe același 
 | 2026-12-04 | Rută nouă `/settings` (SettingsPage): monede implicite și afișare cu 2 sau 4 zecimale, păstrate în Context și `localStorage` (acțiune `UPDATE_SETTINGS`) | Două preferințe utile, separate de convertor |
 | 2026-12-04 | La pornire, parametrii URL au prioritate, apoi monedele implicite din setări; `SET_LAST_PAIR` nu mai este necesar | Evită două surse concurente pentru perechea inițială |
 | 2026-12-04 | După funcțiile obligatorii și setări urmează doar finisarea; fără temă dark și grafic | Timp pentru testare și înțelegerea codului |
+| 2026-12-04 | Interfață în engleză, format en-GB | Consecvență cu cerințele și numele monedelor din API |
+| 2026-12-04 | Temă teal, font Roboto | Identitate vizuală proprie și text lizibil |
+| 2026-12-05 | Buton de favorite mai vizibil, cu stea | Era greu de văzut și fusese pus în interiorul butonului Convert |
+| 2026-12-05 | Ștergere individuală din istoric | Utilizatorul poate elimina doar calculele nedorite |
 
 ## 12. Dovezi de finalizare
 - [ ] Captură desktop

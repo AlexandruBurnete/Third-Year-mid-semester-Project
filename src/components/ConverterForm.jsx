@@ -3,9 +3,10 @@ import { Button, IconButton, Stack, TextField } from '@mui/material'
 import { SwapHoriz } from '@mui/icons-material'
 import CurrencySelect from './CurrencySelect.jsx'
 import { parseAmount } from '../utils/parseAmount.js'
+import FavoriteButton from './FavoriteButton.jsx'
 
-export default function ConverterForm({ currencies, initialFrom, initialTo, disabled, onSubmit, onChange }) {
-  const [values, setValues] = useState({ amount: '', from: initialFrom, to: initialTo })
+export default function ConverterForm({ currencies, initialFrom, initialAmount, initialTo, disabled, onSubmit, onChange }) {
+  const [values, setValues] = useState({ amount: initialAmount, from: initialFrom, to: initialTo })
   const [errors, setErrors] = useState({})
 
   function update(changes) {
@@ -48,9 +49,10 @@ export default function ConverterForm({ currencies, initialFrom, initialTo, disa
         <CurrencySelect label="To" value={values.to} options={currencies}
           disabled={disabled} error={errors.to} onChange={(to) => update({ to })} />
       </Stack>
-      <Button type="submit" variant="contained" size="large" disabled={disabled}>
+          <Button type="submit" variant="contained" size="large" disabled={disabled}>
         Convert
       </Button>
+      <FavoriteButton from={values.from} to={values.to} disabled={disabled} />
     </Stack>
   )
 }
