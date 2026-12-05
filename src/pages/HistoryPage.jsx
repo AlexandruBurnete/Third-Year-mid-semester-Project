@@ -4,7 +4,7 @@ import { usePreferences } from '../context/PreferencesContext.jsx'
 import { formatAmount, formatDate } from '../utils/format.js'
 
 export default function HistoryPage() {
-  const { history, dispatch } = usePreferences()
+  const { history, dispatch,settings } = usePreferences()
 
   function clear() {
     if (window.confirm('Clear all history?')) dispatch({ type: 'CLEAR_HISTORY' })
@@ -18,7 +18,7 @@ export default function HistoryPage() {
         <Card key={item.id}>
           <CardContent>
             <Typography variant="h6" component="h2">
-              {formatAmount(item.amount, item.from)} = {formatAmount(item.result, item.to)}
+              {formatAmount(item.amount, item.from)} = {formatAmount(item.result, item.to, settings.decimals)}
             </Typography>
             <Typography variant="body2">Rate date: {formatDate(item.rateDate)}</Typography>
           </CardContent>

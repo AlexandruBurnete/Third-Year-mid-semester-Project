@@ -8,7 +8,7 @@ import { usePreferences } from '../context/PreferencesContext.jsx'
 export default function ConverterPanel(props) {
   const [query, setQuery] = useState(null)
   const { data, error, loading, retry } = useExchangeRate(query)
-  const { dispatch } = usePreferences()
+  const { dispatch, settings } = usePreferences()
 
 useEffect(() => {
   if (!data) return
@@ -36,7 +36,7 @@ useEffect(() => {
             {error}
           </Alert>
         )}
-        {data && <ResultCard {...query} rate={data.rate} date={data.date} />}
+        {data && <ResultCard {...query} rate={data.rate} date={data.date} decimals={settings.decimals} />}
       </Box>
     </>
   )

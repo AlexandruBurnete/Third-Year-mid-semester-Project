@@ -2,12 +2,14 @@ import { Alert, Button, Stack, Typography } from '@mui/material'
 import { useSearchParams } from 'react-router-dom'
 import ConverterPanel from '../components/ConverterPanel.jsx'
 import { useCurrencies } from '../hooks/useCurrencies.js'
+import { usePreferences } from '../context/PreferencesContext.jsx'
 
 export default function ConverterPage() {
   const { data, error, retry } = useCurrencies()
   const [params] = useSearchParams()
-  const from = params.get('from') ?? 'EUR'
-  const to = params.get('to') ?? 'RON'
+  const { settings } = usePreferences()
+  const from = params.get('from') ?? settings.defaultFrom
+  const to = params.get('to') ?? settings.defaultTo
   const amount = params.get('amount') ?? ''
   const exists = (code) => data?.some((currency) => currency.code === code)
   const invalid = Boolean(data) && !(exists(from) && exists(to))

@@ -1,4 +1,8 @@
-export const initialState = { favorites: [], history: [] }
+export const initialState = {
+  favorites: [],
+  history: [],
+  settings: { defaultFrom: 'EUR', defaultTo: 'RON', decimals: 2 },
+}
 
 export function preferencesReducer(state, action) {
   switch (action.type) {
@@ -20,6 +24,8 @@ export function preferencesReducer(state, action) {
       return { ...state, history: [] }
           case 'REMOVE_HISTORY':
       return { ...state, history: state.history.filter((item) => item.id !== action.id) }
+          case 'UPDATE_SETTINGS':
+      return { ...state, settings: { ...state.settings, ...action.changes } }
     default:
       return state
   }
