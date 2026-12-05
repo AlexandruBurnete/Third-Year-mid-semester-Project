@@ -14,7 +14,7 @@ export function loadPreferences(key) {
     return {
       favorites: Array.isArray(saved?.favorites) ? saved.favorites.filter(isPair) : [],
       history: Array.isArray(saved?.history) ? saved.history.filter(isEntry).slice(0, 10) : [],
-         settings: {
+              settings: {
         defaultFrom: isCode(saved?.settings?.defaultFrom) ? saved.settings.defaultFrom : 'EUR',
         defaultTo: isCode(saved?.settings?.defaultTo) ? saved.settings.defaultTo : 'RON',
         decimals: saved?.settings?.decimals === 4 ? 4 : 2,

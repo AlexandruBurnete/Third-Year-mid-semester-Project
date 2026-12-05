@@ -39,10 +39,10 @@ export default function ConverterForm({ currencies, initialFrom, initialAmount, 
         helperText={errors.amount}
         slotProps={{ htmlInput: { inputMode: 'decimal' } }}
       />
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: 'center' }}>
+      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { xs: 'stretch', md: 'center' } }}>
         <CurrencySelect label="From" value={values.from} options={currencies}
           disabled={disabled} error={errors.from} onChange={(from) => update({ from })} />
-        <IconButton aria-label="Swap currencies" disabled={disabled}
+        <IconButton aria-label="Swap currencies" disabled={disabled} sx={{ alignSelf: 'center', transform: { xs: 'rotate(90deg)', md: 'none' } }}
           onClick={() => update({ from: values.to, to: values.from })}>
           <SwapHoriz />
         </IconButton>
