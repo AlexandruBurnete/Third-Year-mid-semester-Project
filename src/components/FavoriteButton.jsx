@@ -7,24 +7,17 @@ export default function FavoriteButton({ from, to, disabled }) {
   const id = `${from}-${to}`
   const saved = favorites.some((item) => item.id === id)
 
-  function toggle() {
-    dispatch(saved
-      ? { type: 'REMOVE_FAVORITE', id }
-      : { type: 'ADD_FAVORITE', favorite: { id, from, to } })
-  }
-
   return (
     <Button
       type="button"
-      variant={saved ? 'contained' : 'outlined'}
-      color={saved ? 'warning' : 'primary'}
+      variant="outlined"
       size="large"
       startIcon={saved ? <Star /> : <StarBorder />}
-      onClick={toggle}
-      disabled={disabled || !from || !to}
-      sx={{ borderWidth: 2, bgcolor: saved ? undefined : 'background.paper' }}
+      onClick={() => dispatch({ type: 'ADD_FAVORITE', favorite: { id, from, to } })}
+      disabled={disabled || saved || !from || !to}
+      sx={{ borderWidth: 2, bgcolor: 'background.paper' }}
     >
-      {saved ? 'Remove from favourites' : 'Add to favourites'}
+      {saved ? 'Saved in favourites' : 'Add to favourites'}
     </Button>
   )
 }

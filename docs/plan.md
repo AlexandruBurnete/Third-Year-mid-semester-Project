@@ -143,6 +143,7 @@ Pe ecrane `md` și mai mari, monedele și butonul de inversare stau pe același 
 | 2026-12-04 | Temă teal, font Roboto | Identitate vizuală proprie și text lizibil |
 | 2026-12-05 | Buton de favorite mai vizibil, cu stea | Era greu de văzut și fusese pus în interiorul butonului Convert |
 | 2026-12-05 | Ștergere individuală din istoric | Utilizatorul poate elimina doar calculele nedorite |
+| 2026-12-05 | Favoritele se elimină doar din pagina Favourites | Evită ștergerea accidentală din Converter |
 
 ## 12. Dovezi de finalizare
 - [ ] Captură desktop
