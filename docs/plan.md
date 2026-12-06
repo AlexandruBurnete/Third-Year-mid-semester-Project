@@ -1,153 +1,165 @@
-# Currency Converter: plan de proiect
+# Currency Converter: Project Plan
 
-## 1. Ideea inițială
-**Problema:** o persoană vrea să convertească rapid o sumă și să știe din ce dată este cursul.
-**Utilizatori:** studenți, călători, persoane care cumpără online în altă monedă.
-**Obiective:** conversie corectă și clară, reutilizare ușoară a perechilor frecvente, funcționare bună pe mobil.
-**De ce această idee:** scop restrâns, API gratuit fără cheie și exersare directă a formularelor, cererilor și persistenței.
+## 1. Initial idea
+**Problem:** a person wants to convert an amount quickly and know the date of the exchange rate.
+**Users:** students, travellers, people who shop online in another currency.
+**Goals:** correct and clear conversion, easy reuse of frequent pairs, good behaviour on mobile.
+**Why this idea:** narrow scope, a free API with no key, and direct practice with forms, requests and persistence.
 
-## 2. Scop
-**Obligatoriu:** sumă, monedă sursă și țintă; rezultat, curs și data efectivă; inversarea perechii; perechi favorite; istoric local; mesaj că ratele sunt informative și pot diferi de cele bancare.
-**Opțional:** temă light/dark; grafic istoric.
-**Lăsat intenționat pe dinafară:** autentificare, plăți, backend, comisioane bancare, criptomonede și metale.
+## 2. Scope
+**Required:** amount, source and target currency; result, rate and effective date; swapping the pair; favourite pairs; local history; a notice that rates are informational and may differ from bank rates.
+**Optional:** light/dark theme; historical chart (both left out, see section 11).
+**Intentionally left out:** authentication, payments, backend, bank fees, cryptocurrencies and metals.
+**Added during development:** a Settings page (default currencies and result decimals) and removal of single history entries.
 
-## 3. Parcursul utilizatorului
-1. Deschide aplicația (implicit EUR → RON).
-2. Introduce suma, alege monedele și apasă "Convertește".
-3. Vede rezultatul, cursul unitar și data cursului.
-4. Inversează perechea sau o salvează la favorite.
-5. Din Favorite deschide o pereche în convertor.
-6. Din Istoric revede, reutilizează sau șterge calculele.
+## 3. User journey
+1. Opens the app (default pair EUR → RON, or the pair chosen in Settings).
+2. Enters the amount, picks the currencies and presses "Convert".
+3. Sees the result, the unit rate and the rate date.
+4. Swaps the pair or adds it to favourites.
+5. From Favourites, opens a pair in the converter or removes it.
+6. From History, reviews, reuses, or removes calculations (one at a time or all at once).
+7. From Settings, chooses the default currencies and 2 or 4 result decimals.
 
-## 4. Structura aplicației
-| Rută | Pagină | Responsabilitate |
+## 4. App structure
+| Route | Page | Responsibility |
 |---|---|---|
-| `/` | ConverterPage | Formular și rezultat; citește `?from=EUR&to=RON` |
-| `/favorites` | FavoritesPage | Listare, deschidere, ștergere |
-| `/history` | HistoryPage | Ultimele 10 calcule, golire |
-| `*` | NotFoundPage | Mesaj și link către convertor |
+| `/` | ConverterPage | Form and result; reads `?from=EUR&to=RON` |
+| `/favorites` | FavoritesPage | List, open, remove |
+| `/history` | HistoryPage | Last 10 calculations, reuse, single removal, clear all |
+| `/settings` | SettingsPage | Default currencies and result decimals |
+| `*` | NotFoundPage | Message and link back to the converter |
 
 ```
 src/
   api/frankfurter.js
-  components/  AppLayout, ConverterForm, AmountField, CurrencySelect,
-               SwapButton, ResultCard, FavoriteList, HistoryList,
-               EmptyState, ErrorAlert, Disclaimer
-  context/     PreferencesContext.jsx, preferencesReducer.js
-  hooks/       useLocalStorage.js, useCurrencies.js, useExchangeRate.js
-  pages/       ConverterPage, FavoritesPage, HistoryPage, NotFoundPage
+  components/  AppLayout, ConverterForm, ConverterPanel, CurrencySelect,
+               FavoriteButton, ResultCard
+  context/     PreferencesContext.jsx, preferencesReducer.js,
+               preferencesStorage.js
+  hooks/       useCurrencies.js, useExchangeRate.js
+  pages/       ConverterPage, FavoritesPage, HistoryPage, SettingsPage,
+               NotFoundPage
   utils/       parseAmount.js, format.js
   theme.js, App.jsx, main.jsx
 ```
 
-**Stare partajată:** `PreferencesContext` cu `useReducer` pentru favorite, istoric și ultima pereche. Acțiuni: `ADD_FAVORITE`, `REMOVE_FAVORITE`, `ADD_HISTORY`, `CLEAR_HISTORY`, `SET_LAST_PAIR`. Starea formularului rămâne locală.
+**Shared state:** `PreferencesContext` with `useReducer` for favourites, history and settings. Actions: `ADD_FAVORITE`, `REMOVE_FAVORITE`, `ADD_HISTORY`, `REMOVE_HISTORY`, `CLEAR_HISTORY`, `UPDATE_SETTINGS`. Form state stays local. State is saved to `localStorage` automatically.
 
-## 5. Model de date
+## 5. Data model
 ```js
-// Favorit
+// Favourite
 { id: "EUR-RON", from: "EUR", to: "RON" }
 
-// Intrare în istoric (valorile sunt doar exemple)
+// History entry (values are examples only)
 { id: "uuid", from: "EUR", to: "RON", amount: 100, rate: 5,
   result: 500, rateDate: "2026-12-04", createdAt: "2026-12-04T12:00:00Z" }
+
+// Settings
+{ defaultFrom: "EUR", defaultTo: "RON", decimals: 2 } // decimals: 2 or 4
 ```
-**Relații:** favoritele și istoricul folosesc codurile monedelor primite de la API. Istoricul păstrează cursul de la momentul calculului.
+**Relations:** favourites and history use the currency codes returned by the API. History keeps the rate from the moment of the calculation.
 
-**Validare:**
-- suma este obligatorie, număr finit, mai mare ca 0, maximum 1.000.000.000;
-- se acceptă punct sau virgulă zecimală, fără separatori de mii, maximum 2 zecimale;
-- monedele trebuie să existe în listă; aceeași monedă înseamnă curs 1;
-- fără favorite duplicate; istoricul are maximum 10 intrări;
-- datele invalide din `localStorage` sunt înlocuite cu valori implicite.
+**Validation:**
+- the amount is required, a finite number, greater than 0, at most 1,000,000,000;
+- a dot or a comma is accepted as the decimal separator, no thousands separators, at most 2 decimals;
+- currencies must exist in the list; the same currency on both sides means rate 1;
+- no duplicate favourites; history holds at most 10 entries;
+- invalid data from `localStorage` is replaced with default values (including settings: invalid currency codes fall back to EUR/RON and decimals to 2).
 
-## 6. Sursa de date
-API public [Frankfurter v2](https://frankfurter.dev/), fără cheie, deci fără `.env`.
+## 6. Data source
+Public API [Frankfurter v2](https://frankfurter.dev/), no key, so no `.env`.
 
-| Cerere | Răspuns folosit |
+| Request | Response used |
 |---|---|
-| `GET https://api.frankfurter.dev/v2/currencies` | listă de `{ iso_code, name, symbol, type }`; păstrăm `type === "currency"` |
+| `GET https://api.frankfurter.dev/v2/currencies` | list of `{ iso_code, name, symbol, type }`; we keep `type === "currency"` |
 | `GET https://api.frankfurter.dev/v2/rate/EUR/RON` | `{ date, base, quote, rate }` |
 
-Rezultat = sumă × `rate`. Rotunjirea se face doar la afișare (`Intl.NumberFormat`). Data afișată este `date` din răspuns, nu data calculatorului.
+Result = amount × `rate`. Rounding happens only at display time (`Intl.NumberFormat`, 2 or 4 decimals from Settings). The displayed date is `date` from the response, not the computer's date.
 
-| Stare | Comportament |
+| State | Behaviour |
 |---|---|
-| Încărcare | indicator de progres, buton dezactivat |
-| Succes | card cu rezultat, curs și dată |
-| Gol | îndemn la prima conversie; liste goale explicate |
-| Eroare | mesaj clar și buton "Reîncearcă" (rețea, 404, 422, 503) |
+| Loading | progress indicator, button disabled |
+| Success | card with result, rate and date |
+| Empty | prompt for the first conversion; empty lists are explained |
+| Error | clear message and a "Retry" button (network, 404, 422, 503) |
 
-Cererile vechi se anulează cu `AbortController`. Un rezultat vechi se ascunde când se schimbă suma sau perechea.
+Old requests are cancelled with `AbortController`. An old result is hidden when the amount or the pair changes.
 
-## 7. Interfață
+## 7. Interface
 ```
-Desktop și mobil (/)
+Desktop and mobile (/)
 +-------------------------------------+
-| Currency Converter  Fav.   Istoric  |
+| Converter  Favourites  History  Set.|
 +-------------------------------------+
-| Suma     [ 100              ]       |
-| Din      [ EUR v ]                  |
-|             [ inversează ]          |
-| În       [ RON v ]                  |
-| [ Convertește ]  [ Salvează ]       |
+| Amount   [ 100              ]       |
+| From     [ EUR v ]                  |
+|             [ swap ]                |
+| To       [ RON v ]                  |
+| [ Convert ]                         |
+| [ Add to favourites ]               |
 |-------------------------------------|
-| Rezultat, curs unitar, data cursului|
-| Rate informative                    |
+| Result, unit rate, rate date        |
+| Rates are informational             |
 +-------------------------------------+
 ```
-Pe ecrane `md` și mai mari, monedele și butonul de inversare stau pe același rând. Pe mobil sunt pe o coloană.
+On `md` screens and larger, the currencies and the swap button sit on one row. On mobile they stack in one column, and the navigation links are arranged 2×2.
 
-**Material UI:** AppBar, Container, Card, TextField, Autocomplete, Button, IconButton, List, Alert, CircularProgress, Snackbar, temă proprie cu `ThemeProvider`.
+**Material UI:** AppBar, Container, Card, TextField, Autocomplete, Button, IconButton, List, Alert, CircularProgress, Snackbar, custom theme with `ThemeProvider`.
 
-## 8. Accesibilitate
-- etichete vizibile pentru toate câmpurile; `inputMode="decimal"`;
-- trimitere cu Enter și navigare completă cu tastatura;
-- `aria-label` pentru butoanele cu pictograme;
-- un singur `h1` pe pagină, elemente `nav` și `main`;
-- erori legate de câmp; rezultat anunțat prin `aria-live="polite"`;
-- contrast minim 4,5:1 pentru text; informația nu depinde doar de culoare.
+## 8. Accessibility
+- visible labels for all fields; `inputMode="decimal"`;
+- submit with Enter and full keyboard navigation;
+- "Skip to content" link;
+- `aria-label` on icon buttons and on per-entry Remove buttons;
+- a single `h1` per page, `nav` and `main` elements;
+- errors linked to the field; result announced through `aria-live="polite"`;
+- minimum 4.5:1 text contrast; information does not rely on colour alone.
 
-## 9. Plan de testare
-- sume: gol, 0, negativ, text, `10,5`, `10.555`, valoare peste limită;
-- inversare; aceeași monedă; schimbare rapidă a perechii;
-- fără internet, apoi "Reîncearcă";
-- favorite duplicate, ștergere, persistență după reîncărcare;
-- a 11-a conversie elimină cea mai veche;
-- `localStorage` corupt; rută inexistentă; parametri URL invalizi;
-- lățime de 360 px; doar tastatura; `npm run build`.
+## 9. Test plan
+- amounts: empty, 0, negative, text, `10,5`, `10.555`, over the limit;
+- swap; same currency; quickly changing the pair;
+- offline, then "Retry";
+- duplicate favourites, removal, persistence after reload;
+- the 11th conversion removes the oldest one;
+- removing a single history entry, clearing the whole history;
+- Settings persist after reload and apply to the Converter and History;
+- corrupted `localStorage`; non-existent route; invalid URL parameters;
+- 360 px width; keyboard only; `npm run build`.
 
-## 10. Împărțirea sarcinilor (aprox. 24 h)
-| Pas | Ore | Mesaj de commit propus |
+## 10. Task breakdown (approx. 24 h)
+| Step | Hours | Suggested commit message |
 |---|---|---|
 | Plan | 2 | `Add initial project plan` |
-| Setup Vite, MUI, temă, rute | 3 | `Set up routes and theme` |
-| API și hooks | 3 | `Add Frankfurter API client and hooks` |
-| Formular și validare | 4 | `Add converter form with validation` |
-| Rezultat și stări | 2 | `Add rate result and request states` |
-| Context, favorite, istoric | 4 | `Add favourites and recent history` |
-| Responsive și accesibilitate | 3 | `Improve mobile layout and accessibility` |
-| Testare, README, capturi | 3 | `Add README and completion evidence` |
+| Vite setup, MUI, theme, routes | 3 | `Set up routes and theme` |
+| API and hooks | 3 | `Add Frankfurter API client and hooks` |
+| Form and validation | 4 | `Add converter form with validation` |
+| Result and request states | 2 | `Add rate result and request states` |
+| Context, favourites, history | 4 | `Add favourites and recent history` |
+| Responsive layout and accessibility | 3 | `Improve mobile layout and accessibility` |
+| Testing, README, screenshots | 3 | `Add README and completion evidence` |
 
-## 11. Modificări în timpul dezvoltării
-| Data | Decizia | Motivul |
+## 11. Changes during development
+| Date | Decision | Reason |
 |---|---|---|
-| 2026-12-04 | Conversia se face la buton sau Enter (confirmat) | Control clar și cereri puține |
-| 2026-12-04 | La inversare, rezultatul se ascunde până la o nouă trimitere | Cererile pornesc doar din formular |
-| 2026-12-04 | Parametri URL invalizi: EUR → RON și un Alert explicativ | Utilizatorul află de ce s-a schimbat perechea |
-| 2026-12-04 | Un calcul identic cu ultimul (pereche, sumă, curs, dată) actualizează doar ora | Evită duplicatele consecutive |
-| 2026-12-04 | Dacă lista de monede nu se încarcă: formular dezactivat, eroare și "Reîncearcă"; favoritele și istoricul rămân accesibile | Fără listă de rezervă de întreținut |
-| 2026-12-04 | Rută nouă `/settings` (SettingsPage): monede implicite și afișare cu 2 sau 4 zecimale, păstrate în Context și `localStorage` (acțiune `UPDATE_SETTINGS`) | Două preferințe utile, separate de convertor |
-| 2026-12-04 | La pornire, parametrii URL au prioritate, apoi monedele implicite din setări; `SET_LAST_PAIR` nu mai este necesar | Evită două surse concurente pentru perechea inițială |
-| 2026-12-04 | După funcțiile obligatorii și setări urmează doar finisarea; fără temă dark și grafic | Timp pentru testare și înțelegerea codului |
-| 2026-12-04 | Interfață în engleză, format en-GB | Consecvență cu cerințele și numele monedelor din API |
-| 2026-12-04 | Temă teal, font Roboto | Identitate vizuală proprie și text lizibil |
-| 2026-12-05 | Buton de favorite mai vizibil, cu stea | Era greu de văzut și fusese pus în interiorul butonului Convert |
-| 2026-12-05 | Ștergere individuală din istoric | Utilizatorul poate elimina doar calculele nedorite |
-| 2026-12-05 | Favoritele se elimină doar din pagina Favourites | Evită ștergerea accidentală din Converter |
-| 2026-12-05 | Setările se salvează imediat | Mai puțin cod și nimic de uitat |
-| 2026-12-05 | Navigație 2x2 pe telefon | Toate linkurile rămân vizibile, fără meniu suplimentar |
+| 2026-12-04 | Conversion runs on button click or Enter (confirmed) | Clear control and fewer requests |
+| 2026-12-04 | After swapping, the result is hidden until the next submit | Requests start only from the form |
+| 2026-12-04 | Invalid URL parameters: fall back to EUR → RON and show an explanatory Alert | The user learns why the pair changed |
+| 2026-12-04 | A calculation identical to the last one (pair, amount, rate, date) only updates the time | Avoids consecutive duplicates |
+| 2026-12-04 | If the currency list fails to load: form disabled, error shown with "Retry"; favourites and history stay accessible | No fallback list to maintain |
+| 2026-12-04 | New route `/settings` (SettingsPage): default currencies and 2 or 4 decimals, kept in Context and `localStorage` (action `UPDATE_SETTINGS`) | Two useful preferences, separate from the converter |
+| 2026-12-04 | On startup, URL parameters take priority, then the default currencies from settings; `SET_LAST_PAIR` is no longer needed | Avoids two competing sources for the initial pair |
+| 2026-12-04 | After the required features and settings, only polishing remains; no dark theme and no chart | Time for testing and understanding the code |
+| 2026-12-04 | English interface, en-GB format | Consistent with the requirements and the currency names from the API |
+| 2026-12-04 | Teal theme, Roboto font | Own visual identity and readable text |
+| 2026-12-05 | More visible favourite button, with a star | It was hard to see and had been placed inside the Convert button |
+| 2026-12-05 | Remove a single entry from history | The user can delete only unwanted calculations |
+| 2026-12-05 | Favourites are removed only from the Favourites page | Avoids accidental deletion from the Converter |
+| 2026-12-05 | Settings are saved immediately | Less code and nothing to forget |
+| 2026-12-05 | 2x2 navigation on phones | All links stay visible, with no extra menu |
+| 2026-12-06 | Plan translated into English and sections 3, 4, 5, 7, 8 and 9 updated to match the final app | The document now reflects what was actually built |
 
-## 12. Dovezi de finalizare
-- [ ] Captură desktop
-- [ ] Captură mobil
-- [ ] Comparație scurtă între plan și rezultat
+## 12. Completion evidence
+- [x] Desktop screenshot
+- [x] Mobile screenshot
+- [x] Short comparison between plan and result: Settings and single-entry history removal were added, while the dark theme and the chart were left out.
