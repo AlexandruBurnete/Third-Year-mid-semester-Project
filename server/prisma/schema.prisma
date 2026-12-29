@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model FavouritePair {
+  id          Int          @id @default(autoincrement())
+  fromCode    String       @map("from_code") @db.Char(3)
+  toCode      String       @map("to_code") @db.Char(3)
+  label       String?      @db.VarChar(50)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  conversions Conversion[]
+
+  @@unique([fromCode, toCode])
+  @@map("favourite_pairs")
+}
+
+model Conversion {
+  id              Int            @id @default(autoincrement())
+  fromCode        String         @map("from_code") @db.Char(3)
+  toCode          String         @map("to_code") @db.Char(3)
+  amount          Decimal        @db.Decimal(14, 2)
+  rate            Decimal        @db.Decimal(24, 12)
+  result          Decimal        @db.Decimal(24, 4)
+  rateDate        DateTime       @map("rate_date") @db.Date
+  favouritePairId Int?           @map("favourite_pair_id")
+  favouritePair   FavouritePair? @relation(fields: [favouritePairId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@index([fromCode, toCode])
+  @@index([favouritePairId])
+  @@map("conversion_history")
+}
+
+model Settings {
+  id          Int      @id @default(1)
+  defaultFrom String   @map("default_from") @db.Char(3)
+  defaultTo   String   @map("default_to") @db.Char(3)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("settings")
+}
