@@ -1,13 +1,17 @@
-import express from 'express'
+import { app } from './app.js'
+import { prisma } from './db.js'
 
-const app = express()
 const port = process.env.PORT ?? 3000
-
-app.get('/api/health', (req, res) => {
-  res.json({ status: 'ok' })
-})
 
 app.listen(port, (error) => {
   if (error) throw error
   console.log(`API running on http://localhost:${port}`)
 })
+
+async function shutdown() {
+  await prisma.$disconnect()
+  process.exit(0)
+}
+
+process.once('SIGINT', shutdown)
+process.once('SIGTERM', shutdown)
