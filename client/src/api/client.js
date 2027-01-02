@@ -42,3 +42,33 @@ export function deleteConversion(id) {
 export function clearConversions() {
   return request('/conversions', { method: 'DELETE' })
 }
+
+const json = (method, data) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(data),
+})
+
+export function getFavourites(signal) {
+  return request('/favourites', { signal })
+}
+
+export function createFavourite(pair) {
+  return request('/favourites', json('POST', pair))
+}
+
+export function updateFavourite(id, label) {
+  return request(`/favourites/${id}`, json('PATCH', { label }))
+}
+
+export function deleteFavourite(id) {
+  return request(`/favourites/${id}`, { method: 'DELETE' })
+}
+
+export function getSettings(signal) {
+  return request('/settings', { signal })
+}
+
+export function saveSettings(settings) {
+  return request('/settings', json('PUT', settings))
+}

@@ -1,23 +1,42 @@
-import { Button } from '@mui/material'
+import { useState } from 'react'
+import { Alert, Button, Stack } from '@mui/material'
 import { Star, StarBorder } from '@mui/icons-material'
-import { usePreferences } from '../context/PreferencesContext.jsx'
+import { createFavourite, getFavourites } from '../api/client.js'
+import { useFetch } from '../hooks/useFetch.js'
 
 export default function FavoriteButton({ from, to, disabled }) {
-  const { favorites, dispatch } = usePreferences()
-  const id = `${from}-${to}`
-  const saved = favorites.some((item) => item.id === id)
+  const { data, error, retry } = useFetch(getFavourites)
+  const [saving, setSaving] = useState(false)
+  const [failure, setFailure] = useState(null)
+  const saved = data?.some((item) => item.from === from && item.to === to)
+
+  async function add() {
+    setSaving(true)
+    setFailure(null)
+    try {
+      await createFavourite({ from, to })
+      retry()
+    } catch (problem) {
+      setFailure(problem.message)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
-    <Button
-      type="button"
-      variant="outlined"
-      size="large"
-      startIcon={saved ? <Star /> : <StarBorder />}
-      onClick={() => dispatch({ type: 'ADD_FAVORITE', favorite: { id, from, to } })}
-      disabled={disabled || saved || !from || !to}
-      sx={{ borderWidth: 2, bgcolor: 'background.paper' }}
-    >
-      {saved ? 'Saved in favourites' : 'Add to favourites'}
-    </Button>
+    <Stack spacing={1}>
+      <Button
+        type="button"
+        variant="outlined"
+        size="large"
+        startIcon={saved ? <Star /> : <StarBorder />}
+        onClick={add}
+        disabled={disabled || saving || !data || saved || !from || !to}
+        sx={{ borderWidth: 2, bgcolor: 'background.paper' }}
+      >
+        {saved ? 'Saved in favourites' : 'Add to favourites'}
+      </Button>
+      {(failure || error) && <Alert severity="error">{failure || error}</Alert>}
+    </Stack>
   )
 }
