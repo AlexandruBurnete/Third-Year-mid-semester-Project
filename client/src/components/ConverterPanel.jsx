@@ -1,42 +1,55 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import ConverterForm from './ConverterForm.jsx'
-import { useExchangeRate } from '../hooks/useExchangeRate.js'
 import ResultCard from './ResultCard.jsx'
+import { createConversion } from '../api/client.js'
 import { usePreferences } from '../context/PreferencesContext.jsx'
 
-export default function ConverterPanel(props) {
-  const [query, setQuery] = useState(null)
-  const { data, error, loading, retry } = useExchangeRate(query)
-  const { dispatch, settings } = usePreferences()
+const idle = { query: null, data: null, error: null, loading: false }
 
-useEffect(() => {
-  if (!data) return
-  dispatch({
-    type: 'ADD_HISTORY',
-    entry: {
-      id: crypto.randomUUID(),
-      ...query,
-      rate: data.rate,
-      result: query.amount * data.rate,
-      rateDate: data.date,
-      createdAt: new Date().toISOString(),
-    },
-  })
-}, [data, query, dispatch])
+export default function ConverterPanel({ disabled, ...props }) {
+  const [state, setState] = useState(idle)
+  const { settings } = usePreferences()
+  const { query, data, error, loading } = state
+
+  // Called by the form and by Retry, never from an effect, so nothing is saved twice
+  async function convert(nextQuery) {
+    setState({ ...idle, query: nextQuery, loading: true })
+    try {
+      const saved = await createConversion(nextQuery)
+      setState({ ...idle, query: nextQuery, data: saved })
+    } catch (failure) {
+      setState({ ...idle, query: nextQuery, error: failure.message })
+    }
+  }
 
   return (
     <>
-      <ConverterForm {...props} onSubmit={setQuery} onChange={() => setQuery(null)} />
+      <ConverterForm
+        {...props}
+        disabled={disabled || loading}
+        onSubmit={convert}
+        onChange={() => setState(idle)}
+      />
       <Box aria-live="polite" sx={{ mt: 3 }}>
         {!query && <Typography>Enter an amount and press Convert.</Typography>}
-        {loading && <CircularProgress aria-label="Loading rate" />}
+        {loading && <CircularProgress aria-label="Converting" />}
         {error && (
-          <Alert severity="error" action={<Button color="inherit" onClick={retry}>Retry</Button>}>
+          <Alert severity="error" action={<Button color="inherit" onClick={() => convert(query)}>Retry</Button>}>
             {error}
           </Alert>
         )}
-        {data && <ResultCard {...query} rate={data.rate} date={data.date} decimals={settings.decimals} />}
+        {data && (
+          <ResultCard
+            amount={Number(data.amount)}
+            from={data.from}
+            to={data.to}
+            rate={Number(data.rate)}
+            result={Number(data.result)}
+            date={data.rateDate}
+            decimals={settings.decimals}
+          />
+        )}
       </Box>
     </>
   )

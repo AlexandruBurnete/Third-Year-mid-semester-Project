@@ -1,7 +1,7 @@
 import { Card, CardContent, Typography } from '@mui/material'
 import { formatAmount, formatDate, formatRate } from '../utils/format.js'
 
-export default function ResultCard({ amount, from, to, rate, date, decimals = 2 }) {
+export default function ResultCard({ amount, from, to, rate, result, date, decimals = 2 }) {
   return (
     <Card>
       <CardContent>
@@ -9,7 +9,7 @@ export default function ResultCard({ amount, from, to, rate, date, decimals = 2 
           {formatAmount(amount, from)} equals
         </Typography>
         <Typography variant="h4" component="p" sx={{ my: 1, overflowWrap: 'anywhere' }}>
-          {formatAmount(amount * rate, to, decimals)}
+          {formatAmount(result, to, decimals)}
         </Typography>
         <Typography>1 {from} = {formatRate(rate)} {to}</Typography>
         <Typography variant="body2" color="text.secondary">

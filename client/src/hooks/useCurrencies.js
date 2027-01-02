@@ -1,4 +1,4 @@
-import { getCurrencies } from '../api/frankfurter.js'
+import { getCurrencies } from '../api/client.js'
 import { useFetch } from './useFetch.js'
 
 export function useCurrencies() {
