@@ -1,7 +1,12 @@
 import { Router } from 'express'
 import { Prisma, prisma } from '../db.js'
 import { getRate } from '../frankfurter.js'
-import { parseAmount, parsePair } from '../validation.js'
+import {
+  parseAmount,
+  parseHistoryQuery,
+  parsePair,
+  parsePositiveInt,
+} from '../validation.js'
 
 export const conversionsRouter = Router()
 
@@ -47,4 +52,38 @@ conversionsRouter.post('/', async (req, res) => {
   })
 
   res.status(201).json(toResponse(saved))
+})
+
+// GET /api/conversions?page=1&pageSize=10&from=EUR&to=RON&sort=createdAt&order=desc
+conversionsRouter.get('/', async (req, res) => {
+  const { page, pageSize, from, to, sort, order } = parseHistoryQuery(req.query)
+  // Prisma ignores a filter whose value is undefined
+  const where = { fromCode: from, toCode: to }
+
+  const [rows, total] = await prisma.$transaction([
+    prisma.conversion.findMany({
+      where,
+      // The id keeps the order stable when two rows have the same value
+      orderBy: [{ [sort]: order }, { id: order }],
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+    prisma.conversion.count({ where }),
+  ])
+
+  res.json({ items: rows.map(toResponse), page, pageSize, total })
+})
+
+// DELETE /api/conversions/:id
+conversionsRouter.delete('/:id', async (req, res) => {
+  const id = parsePositiveInt(req.params.id, 'id')
+  // A missing row raises P2025, which the error handler turns into 404
+  await prisma.conversion.delete({ where: { id } })
+  res.status(204).end()
+})
+
+// DELETE /api/conversions
+conversionsRouter.delete('/', async (req, res) => {
+  await prisma.conversion.deleteMany()
+  res.status(204).end()
 })

@@ -44,3 +44,39 @@ export function parseAmount(value) {
 
   return value
 }
+
+// Positive integer received as text (query string or URL parameter)
+export function parsePositiveInt(value, field, max = 2_147_483_647) {
+  const number = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN
+
+  if (!(number >= 1 && number <= max)) {
+    throw invalid([{ field, message: `Must be an integer between 1 and ${max}` }])
+  }
+
+  return number
+}
+
+export function parseHistoryQuery(query) {
+  const { page = '1', pageSize = '10', from, to, sort = 'createdAt', order = 'desc' } = query
+
+  for (const [field, value] of Object.entries({ from, to })) {
+    if (value !== undefined && !hasCodeFormat(value)) {
+      throw invalid([{ field, message: 'Must be 3 uppercase letters' }])
+    }
+  }
+  if (!['createdAt', 'amount'].includes(sort)) {
+    throw invalid([{ field: 'sort', message: 'Must be createdAt or amount' }])
+  }
+  if (!['asc', 'desc'].includes(order)) {
+    throw invalid([{ field: 'order', message: 'Must be asc or desc' }])
+  }
+
+  return {
+    page: parsePositiveInt(page, 'page', 1_000_000),
+    pageSize: parsePositiveInt(pageSize, 'pageSize', 50),
+    from,
+    to,
+    sort,
+    order,
+  }
+}
