@@ -28,3 +28,17 @@ export function createConversion({ from, to, amount }) {
     body: JSON.stringify({ from, to, amount: amount.toFixed(2) }),
   })
 }
+
+export function getConversions(params, signal) {
+  // Empty filters are left out of the address
+  const query = new URLSearchParams(Object.entries(params).filter(([, value]) => value))
+  return request(`/conversions?${query}`, { signal })
+}
+
+export function deleteConversion(id) {
+  return request(`/conversions/${id}`, { method: 'DELETE' })
+}
+
+export function clearConversions() {
+  return request('/conversions', { method: 'DELETE' })
+}
