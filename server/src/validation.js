@@ -10,8 +10,11 @@ function hasCodeFormat(value) {
 }
 
 // Checks the format first, then that the provider knows both codes
-export async function parsePair(from, to) {
-  const fields = Object.entries({ from, to })
+export async function parsePair(from, to, names = ['from', 'to']) {
+  const fields = [
+    [names[0], from],
+    [names[1], to],
+  ]
 
   const badFormat = fields.filter(([, value]) => !hasCodeFormat(value))
   if (badFormat.length > 0) {
@@ -79,4 +82,16 @@ export function parseHistoryQuery(query) {
     sort,
     order,
   }
+}
+
+// Optional text of at most 50 characters; an empty label is saved as null
+export function parseLabel(value) {
+  if (value === null) return null
+
+  const label = typeof value === 'string' ? value.trim() : undefined
+  if (label === undefined || label.length > 50) {
+    throw invalid([{ field: 'label', message: 'Must be a text of at most 50 characters' }])
+  }
+
+  return label || null
 }
